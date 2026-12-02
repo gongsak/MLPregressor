@@ -23,8 +23,8 @@ MAX_EPOCHS = 2000
 CONFIGS = [
     {"name": "MLP 1", "hidden": (10,),     "activation": "relu",     "solver": "adam", "lr": 0.001},
     {"name": "MLP 2", "hidden": (50,),     "activation": "relu",     "solver": "adam", "lr": 0.001},
-    {"name": "MLP 4", "hidden": (50, 50),  "activation": "tanh",     "solver": "adam", "lr": 0.001},
     {"name": "MLP 3", "hidden": (50, 50),  "activation": "relu",     "solver": "adam", "lr": 0.001},
+    {"name": "MLP 4", "hidden": (50, 50),  "activation": "tanh",     "solver": "adam", "lr": 0.001},
     {"name": "MLP 5", "hidden": (50, 50),  "activation": "logistic", "solver": "adam", "lr": 0.001},
 ]
 
