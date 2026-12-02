@@ -79,3 +79,59 @@ def evaluate(y_actual, y_predicted):
             r2_score(y_actual, y_predicted))
 
 
+# Table printing
+# takes a title and a dict of {model name: (MSE, MAE, R2)}.
+# prints one metrics table (one row per model).
+def print_table(title, results):
+    print(f"\n{title}")
+    print(f"{'Model':<10}{'MSE':>12}{'MAE':>12}{'R2':>12}")
+    for name, (mse, mae, r2) in results.items():
+        print(f"{name:<10}{mse:>12.4f}{mae:>12.4f}{r2:>12.4f}")
+
+
+# main
+# loads and splits the data 80/20, standardizes the inputs, trains the
+#       five MLP configurations plus an OLS baseline from assignment 3,
+#       and prints the configuration summary and the training/test tables
+def main():
+    X, y = load_data()
+
+    #training split
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+    X_train, X_test, mu, sigma = standardize(X_train, X_test)
+
+    print(f"Dataset: {len(X)} examples, {X.shape[1]} features")
+    print(f"Training: {len(X_train)} examples, Testing: {len(X_test)} examples")
+
+    #OLS baseline from Assignment 3
+    ols = LinearRegression().fit(X_train, y_train)
+    train_results = {"OLS (A3)": evaluate(y_train, ols.predict(X_train))}
+    test_results = {"OLS (A3)": evaluate(y_test, ols.predict(X_test))}
+
+    # Train each MLP configuration and record its metrics
+    print(f"\n{'Model':<8}{'Layers':>7}{'Hidden':>11}{'Activation':>12}{'Solver':>8}"
+          f"{'LR':>8}{'Epochs':>8}{'Iterations':>12}{'Converged':>11}")
+    for config in CONFIGS:
+        model = build_model(config).fit(X_train, y_train)
+        mlp = model.regressor_
+
+        # sklearn n_iter_ counts epochs; one iteration = one mini-batch update?
+        epochs = mlp.n_iter_
+        iterations = epochs * math.ceil(len(X_train) / min(200, len(X_train)))
+        converged = epochs < MAX_EPOCHS
+
+        print(f"{config['name']:<8}{mlp.n_layers_ - 1:>7}{str(config['hidden']):>11}"
+              f"{config['activation']:>12}{config['solver']:>8}{config['lr']:>8}"
+              f"{epochs:>8}{iterations:>12}{str(converged):>11}")
+
+        train_results[config["name"]] = evaluate(y_train, model.predict(X_train))
+        test_results[config["name"]] = evaluate(y_test, model.predict(X_test))
+
+    print_table("Training set metrics", train_results)
+    print_table("Test set metrics", test_results)
+
+
+if __name__ == "__main__":
+    main()
